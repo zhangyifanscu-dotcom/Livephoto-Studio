@@ -12,10 +12,10 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           architecture: arm64
@@ -26,7 +26,7 @@ jobs:
       - name: Build and smoke-test app, then package DMG
         run: python scripts/build_macos.py
       - name: Upload disk image
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: LivePhotoStudio-macos-arm64
           path: dist/installer/LivePhotoStudio-*-macos-arm64.dmg
