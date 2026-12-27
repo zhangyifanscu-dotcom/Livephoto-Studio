@@ -1,0 +1,14 @@
+# Build-time dependencies for the Windows and macOS desktop apps.
+# Install into the project virtual environment with:
+#   .venv\Scripts\python.exe -m pip install -r requirements-build.txt
+-r requirements.txt
+
+# pywebview installs pythonnet/clr_loader for Windows WebView2 and
+# pyobjc-framework-Cocoa / pyobjc-framework-WebKit for macOS automatically.
+pywebview==6.2.1
+
+# Bundle CA roots for HTTPS update checks on standalone Macs.
+certifi; sys_platform == "darwin"
+
+# Freezes LivePhotoStudio.exe on Windows or LivePhotoStudio.app on macOS.
+pyinstaller==6.22.3

@@ -1,0 +1,12 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">LivePhoto Studio</string>
+    <color name="icon_background">#5337C8</color>
+    <style name="Theme.LivePhoto" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#F7F6FD</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#F7F6FD</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@android:color/transparent</item>
+        <item name="android:colorAccent">#6042CF</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

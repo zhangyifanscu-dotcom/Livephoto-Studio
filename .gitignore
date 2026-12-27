@@ -1,0 +1,26 @@
+# Local environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.scratch/
+
+# Runtime data (uploads, generated outputs, history, temp files)
+data/
+
+# Build artifacts (PyInstaller work dir, frozen app, installer output)
+build/
+dist/
+.local-tmp/
+
+# Android local caches & build outputs
+android/.local/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/app/build/
+
+# Rendered promo media outputs (regenerate via promo/render.py)
+promo/*.mp4
+promo/*.wav
+promo/preview_frames/

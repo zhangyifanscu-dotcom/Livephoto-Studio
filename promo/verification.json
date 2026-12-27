@@ -1,0 +1,21 @@
+{
+  "duration": 40.0,
+  "width": 1920,
+  "height": 1080,
+  "coded_width": 1920,
+  "coded_height": 1080,
+  "fps": 30.0,
+  "has_audio": true,
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "rotation": 0,
+  "size": 7841475,
+  "probe_method": "ffmpeg",
+  "frames": 1200,
+  "faststart": true,
+  "audio_hz": 44100,
+  "channels": 2,
+  "pixel_format": "yuv420p",
+  "render_seconds": 49.32,
+  "wall_seconds": 56.28
+}

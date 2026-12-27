@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F6FD">
+  <title>LivePhoto Studio · 实况照片工作室</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 108 108">
+      <path d="M65 27A29 29 0 1 0 81 44" fill="none" stroke="#CABDFF" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="54" cy="54" r="20" fill="none" stroke="white" stroke-width="4"/>
+      <circle cx="54" cy="54" r="11" fill="white"/>
+      <circle cx="75" cy="33.5" r="4.5" fill="#9DFFDC"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/></symbol>
+  </svg>
+
+  <main>
+    <header class="row">
+      <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+      <div id="brand"><h1>LivePhoto Studio</h1><p class="hint">实况照片工作室</p></div>
+      <button id="addVideoBtn" hidden>添加更多视频</button>
+      <button id="changeVideoBtn" hidden>更换视频</button>
+      <button id="aboutBtn" aria-controls="aboutCard">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>关于与更新
+        <span id="updateDot" hidden></span>
+      </button>
+    </header>
+    <input type="file" id="videoInput" multiple accept="video/*,.mp4,.mov,.m4v,.mkv,.webm,.3gp,.avi,.ts" hidden>
+
+    <section class="card welcome" id="welcome" aria-labelledby="welcomeTitle">
+      <div id="dropzone">
+        <div class="halo"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg></div>
+        <h2 id="welcomeTitle">把片刻留成实况</h2>
+        <p>从一段视频开始，选取 0.5 到 6 秒</p>
+        <button class="primary" id="chooseVideoBtn">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>选择视频
+        </button>
+        <p class="hint">支持多选，也可以将视频拖放到这里</p>
+      </div>
+    </section>
+    <div class="card" id="uploadProgress" role="status" hidden>
+      <div class="row"><span id="uploadProgressLabel"></span><span id="uploadPercent"></span></div>
+      <progress id="uploadBar" max="100" value="0" aria-label="上传进度"></progress>
+    </div>
+    <p id="uploadError" class="error" role="alert" hidden></p>
+
+    <div id="workspace" hidden>
+      <section class="card" id="batchCard" aria-labelledby="batchTitle" hidden>
+        <div class="row">
+          <h2 id="batchTitle">批量队列</h2>
+          <button id="batchAddBtn">添加更多视频</button>
+        </div>
+        <div id="queueList"></div>
+        <div id="batchProgress" hidden>
+          <p class="hint" role="status" id="batchStatus"></p>
+          <progress id="batchBar" aria-label="批量转换进度"></progress>
+        </div>
+        <div class="row batch-actions">
+          <button class="primary" id="batchConvertBtn">一键批量生成</button>
+          <button class="outlined" id="batchDownloadBtn" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>打包下载全部 (.zip)
+          </button>
+        </div>
+      </section>
+      <div id="editor">
+        <section aria-label="视频预览">
+          <div id="player">
+            <video id="videoPlayer" playsinline preload="auto" aria-label="视频预览"></video>
+            <span id="videoLoading" class="spinner" role="status" aria-label="正在加载视频"></span>
+            <p id="videoError" hidden>当前格式无法直接播放。仍可使用时间轴裁剪、选取封面并生成实况图。</p>
+          </div>
+          <div class="row player-controls">
+            <button class="round" id="playBtn" aria-label="播放" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="play" d="M8 5v14l11-7Z"/>
+                <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+              </svg>
+            </button>
+            <span id="currentTimeLabel">0.0s</span>
+            <label>循环预览片段<input type="checkbox" role="switch" id="loopToggle" checked></label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="clipTitle">
+          <div class="row"><h2 id="clipTitle">剪辑范围</h2><button id="resetClipBtn">重置为 3 秒</button></div>
+          <div class="row clip-times">
+            <span><span id="startValue">0.0s</span> – <span id="endValue">3.0s</span></span>
+            <span class="badge" id="clipDurationPill">3.0 秒</span>
+          </div>
+          <div id="clipTimeline" role="group" aria-labelledby="clipTitle" aria-describedby="clipHint">
+            <div id="timelineSelection">
+              <span id="timelineStartHandle" role="slider" tabindex="0" aria-label="开始时间"></span>
+              <span id="timelineBody" role="slider" tabindex="0" aria-label="移动片段"></span>
+              <span id="timelineEndHandle" role="slider" tabindex="0" aria-label="结束时间"></span>
+            </div>
+            <div id="timelineTicks" aria-hidden="true"></div>
+            <div id="playhead" aria-hidden="true"></div>
+          </div>
+          <div class="row hint scale">
+            <span>0.0s</span><span id="clipHint">拖两端裁剪 · 拖中间移动</span><span id="timelineEndLabel"></span>
+          </div>
+          <p class="error" id="shortVideoWarning" hidden>视频不足 0.5 秒，请更换更长的视频。</p>
+        </section>
+
+        <section class="card" aria-labelledby="aspectTitle">
+          <h2 id="aspectTitle">画面比例</h2>
+          <div class="choices" role="radiogroup" aria-labelledby="aspectTitle">
+            <label><input type="radio" name="aspect_ratio" value="original" checked><span>原比例</span></label>
+            <label><input type="radio" name="aspect_ratio" value="3:4"><span>3:4</span></label>
+            <label><input type="radio" name="aspect_ratio" value="1:1"><span>1:1</span></label>
+            <label><input type="radio" name="aspect_ratio" value="4:5"><span>4:5</span></label>
+            <label><input type="radio" name="aspect_ratio" value="9:16"><span>9:16</span></label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="coverTitle">
+          <h2 id="coverTitle">实况封面</h2>
+          <div class="row cover">
+            <div id="coverBox">
+              <img id="coverPreviewImg" alt="封面预览" draggable="false" hidden>
+              <span id="coverLoading" class="spinner" aria-label="读取封面中" role="status"></span>
+              <span class="hint" id="coverError" hidden>读取失败</span>
+            </div>
+            <div class="cover-actions">
+              <button id="useCurrentFrameBtn">设为当前播放帧</button>
+              <button id="clearCustomCoverBtn" hidden>清除自定义封面</button>
+              <button id="pickCustomCoverBtn" class="outlined" title="支持 JPG、PNG、WebP 等格式，最大 30 MB">自定义封面图</button>
+              <input type="file" id="customCoverInput" accept="image/*" hidden>
+            </div>
+          </div>
+          <div class="row">
+            <label class="hint" id="coverLabel" for="coverSlider">封面微调</label>
+            <output id="coverTimeValue" for="coverSlider">1.500s</output>
+          </div>
+          <input type="range" id="coverSlider" min="0" max="3" step="0.001" value="1.5">
+          <p class="setting-title">封面滤镜</p>
+          <div class="choices effects cover_filter" role="radiogroup" aria-label="封面滤镜">
+            <label><input type="radio" name="cover_filter" value="none" checked><span>原图</span></label>
+            <label><input type="radio" name="cover_filter" value="vivid"><span>鲜明通透</span></label>
+            <label><input type="radio" name="cover_filter" value="fuji"><span>富士 NC</span></label>
+            <label><input type="radio" name="cover_filter" value="kodak"><span>柯达金 200</span></label>
+            <label><input type="radio" name="cover_filter" value="mono"><span>银盐黑白</span></label>
+            <label><input type="radio" name="cover_filter" value="warm"><span>日落暖阳</span></label>
+          </div>
+          <label class="row video-effect" id="filterVideoRow" hidden>
+            <span>滤镜作用于动态画面</span>
+            <input type="checkbox" role="switch" id="filterVideoToggle" name="apply_filter_to_video" checked>
+          </label>
+          <p class="setting-title">相框</p>
+          <div class="choices effects cover_frame" role="radiogroup" aria-label="相框">
+            <label><input type="radio" name="cover_frame" value="none" checked><span>无相框</span></label>
+            <label><input type="radio" name="cover_frame" value="polaroid"><span>拍立得</span></label>
+            <label><input type="radio" name="cover_frame" value="film"><span>35mm 胶片</span></label>
+            <label><input type="radio" name="cover_frame" value="minimal"><span>极简画廊</span></label>
+          </div>
+          <input type="text" id="frameCaption" maxlength="80" aria-label="相框文字" placeholder="添加一句话或日期（可选）" hidden>
+          <label class="row video-effect" id="frameVideoRow" hidden>
+            <span>相框作用于动态画面</span>
+            <input type="checkbox" role="switch" id="frameVideoToggle" name="apply_frame_to_video" checked>
+          </label>
+        </section>
+
+        <section class="card" aria-labelledby="exportTitle">
+          <h2 id="exportTitle">导出设置</h2>
+          <div class="choices" role="radiogroup" aria-label="画质">
+            <label><input type="radio" name="quality" value="high"><span>高质量</span></label>
+            <label><input type="radio" name="quality" value="balanced" checked><span>均衡</span></label>
+            <label><input type="radio" name="quality" value="compat"><span>兼容优先</span></label>
+          </div>
+          <p class="hint" id="dimensionPreview"></p>
+          <p class="setting-title">动态特效</p>
+          <div class="choices effects motion_effect" role="radiogroup" aria-label="动态特效">
+            <label><input type="radio" name="motion_effect" value="normal" checked><span>正常播放</span></label>
+            <label><input type="radio" name="motion_effect" value="boomerang"><span>往返循环</span></label>
+            <label><input type="radio" name="motion_effect" value="reverse"><span>倒放</span></label>
+            <label><input type="radio" name="motion_effect" value="loop2"><span>双倍循环</span></label>
+          </div>
+          <p class="hint" id="motionDuration"></p>
+          <label class="row mute"><span id="muteDesc">静音导出</span><input type="checkbox" role="switch" id="muteToggle"></label>
+          <label class="row mute"><span>音频淡入淡出</span><input type="checkbox" role="switch" id="fadeToggle"></label>
+          <hr>
+          <div id="formatGroup" role="radiogroup" aria-label="导出格式">
+            <label><input type="radio" name="output_format" value="huawei_jpg" checked>华为 / 荣耀动态照片 (.jpg)</label>
+            <label><input type="radio" name="output_format" value="android_jpg">小米 / OPPO / vivo / 小红书实况图 (.jpg)</label>
+            <label><input type="radio" name="output_format" value="ios_zip">iOS 实况包 (.zip)</label>
+            <label><input type="radio" name="output_format" value="ios_livp">iOS 实况归档 (.livp)</label>
+            <label><input type="radio" name="output_format" value="both">安卓 + iOS 双格式</label>
+          </div>
+        </section>
+      </div>
+
+      <button id="convertBtn" class="primary">
+        <span class="spinner" id="convertSpinner" hidden></span><span id="convertBtnText">生成实况图</span>
+      </button>
+      <p id="convertError" class="error" role="alert" hidden></p>
+      <section class="card" id="resultCard" aria-labelledby="resultTitle" hidden>
+        <div class="row">
+          <h2 id="resultTitle"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>已生成实况图</h2>
+          <button class="round" id="closeResultBtn" aria-label="关闭结果">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div id="resultInfo"></div>
+        <div id="resultActions" class="row"></div>
+        <details>
+          <summary>如何在手机上查看实况图？</summary>
+          <p>华为 / 荣耀动态照片和安卓 / 小红书实况图可通过 USB 将 JPG 原文件复制到手机的 DCIM/Camera/ 目录，在系统相册中打开。HarmonyOS 用户请使用华为图库。Windows「照片」仅显示静态封面。</p>
+          <p>请勿压缩或重新保存图片，以免丢失视频。也可以使用独立的 Android 应用在手机上制作。</p>
+          <p>iOS 实况包解压后，请保持 JPG 和 MOV 同名，一起导入 Mac 的「照片」。LIVP 可用支持该格式的工具导入。</p>
+        </details>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="historyTitle">
+      <div class="row"><h2 id="historyTitle">转换记录</h2><button id="cleanupBtn">清理临时文件</button></div>
+      <div id="historyList"></div>
+      <p id="historyEmpty" class="hint">还没有转换记录</p>
+    </section>
+
+    <section id="aboutCard" class="card" aria-labelledby="aboutTitle">
+      <div class="row">
+        <h2 id="aboutTitle" tabindex="-1">关于与软件更新</h2>
+        <button id="checkUpdateBtn">
+          <span class="spinner" id="updateSpinner" hidden></span><span id="checkLabel">检查更新</span>
+        </button>
+      </div>
+      <div class="row app-meta">
+        <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+        <div>
+          <strong id="appName">LivePhoto Studio</strong> <span id="appVersion" class="badge" hidden></span>
+          <p id="author"></p>
+        </div>
+      </div>
+      <div id="contact" class="row" hidden>
+        <span>联系方式：vx: <span id="wechat"></span></span>
+        <button id="copyWechatBtn"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>复制微信号</button>
+      </div>
+      <button id="repoBtn" hidden>
+        <span>GitHub</span><span id="repoName"></span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>
+      </button>
+      <div id="updatePanel" hidden>
+        <div class="row">
+          <div>
+            <strong id="updateStatus" role="status"></strong>
+            <p id="assetInfo" class="hint" hidden></p>
+          </div>
+          <button id="downloadUpdateBtn" class="primary" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="downloadLabel"></span>
+          </button>
+          <button id="githubFallback" hidden>前往 GitHub 查看<svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></button>
+        </div>
+        <p id="releaseNotes" tabindex="0" hidden></p>
+      </div>
+    </section>
+  </main>
+  <div id="dropOverlay" hidden>松开以添加视频</div>
+  <div id="toastRegion" aria-live="polite"></div>
+</body>
+</html>
